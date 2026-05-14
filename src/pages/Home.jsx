@@ -22,8 +22,13 @@ export default function Home() {
           <span style={styles.logo}>Mundial 2026</span>
         </div>
         <div style={styles.userInfo}>
-          <img src={user.photoURL} alt={user.displayName} style={styles.avatar} />
-          <span style={styles.userName}>{user.displayName}</span>
+          {user.photoURL
+            ? <img src={user.photoURL} alt={user.displayName} style={styles.avatar} />
+            : <div style={{ ...styles.avatar, background: '#388bfd22', border: '2px solid #388bfd44', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, color: '#388bfd' }}>
+                {(user.displayName || user.email || '?')[0].toUpperCase()}
+              </div>
+          }
+          <span className="header-username" style={styles.userName}>{user.displayName}</span>
           <button style={styles.logoutBtn} onClick={logout} title="Cerrar sesión">
             <LogOut size={15} />
           </button>
@@ -35,7 +40,7 @@ export default function Home() {
           <h2 style={styles.heroTitle}>Hola, {user.displayName.split(' ')[0]}</h2>
           <p style={styles.heroSub}>¿Listo para demostrar que sabes de fútbol?</p>
         </div>
-        <div style={styles.grid}>
+        <div className="home-grid">
           {cards.map(({ to, icon: Icon, title, desc, color }) => (
             <Link key={to} to={to} style={styles.card}>
               <div style={{ ...styles.iconWrap, background: color + '18', border: `1px solid ${color}33` }}>
@@ -62,7 +67,7 @@ const styles = {
   container: { minHeight: '100vh', background: '#0d1117' },
   header: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    padding: '14px 24px', background: '#161b22', borderBottom: '1px solid #30363d',
+    padding: '12px 18px', background: '#161b22', borderBottom: '1px solid #30363d',
   },
   logoWrap: { display: 'flex', alignItems: 'center', gap: 8 },
   logo: { fontSize: 20, fontWeight: 700, color: '#e6edf3' },
@@ -73,15 +78,11 @@ const styles = {
     background: 'transparent', border: '1px solid #30363d', color: '#8b949e',
     padding: '6px 8px', borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center',
   },
-  main: { padding: '32px 24px', maxWidth: 860, margin: '0 auto' },
-  hero: { marginBottom: 32 },
-  heroTitle: { color: '#e6edf3', fontSize: 24, fontWeight: 700, marginBottom: 4 },
+  main: { padding: '28px 20px', maxWidth: 860, margin: '0 auto' },
+  hero: { marginBottom: 28 },
+  heroTitle: { color: '#e6edf3', fontSize: 22, fontWeight: 700, marginBottom: 4 },
   heroSub: { color: '#8b949e', fontSize: 14 },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(2, 1fr)',
-    gap: 16,
-  },
+  // grid is handled by .home-grid CSS class
   adminLink: {
     display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 24,
     color: '#8b949e', fontSize: 13, textDecoration: 'none',
@@ -90,8 +91,8 @@ const styles = {
   },
   card: {
     background: '#161b22', border: '1px solid #30363d', borderRadius: 14,
-    padding: '20px 22px', textDecoration: 'none', display: 'flex',
-    alignItems: 'center', gap: 18,
+    padding: '16px 18px', textDecoration: 'none', display: 'flex',
+    alignItems: 'center', gap: 14,
   },
   iconWrap: {
     width: 52, height: 52, borderRadius: 12, display: 'flex',

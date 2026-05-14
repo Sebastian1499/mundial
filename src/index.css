@@ -14,3 +14,80 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
+
+/* Prevent iOS Safari from zooming on input focus */
+@media (max-width: 600px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Home: 2-col grid → 1-col on small screens */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+@media (max-width: 520px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Header username: truncate on small screens */
+.header-username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 150px;
+}
+@media (max-width: 420px) {
+  .header-username { max-width: 90px; }
+}
+@media (max-width: 360px) {
+  .header-username { display: none; }
+}
+
+/* Pages: reduce padding on mobile */
+@media (max-width: 520px) {
+  .page-header-bar {
+    padding: 10px 14px !important;
+    gap: 10px !important;
+  }
+  .page-main-content {
+    padding: 14px 12px !important;
+  }
+  .page-card {
+    padding: 18px 14px !important;
+  }
+}
+
+/* Ranking: hide Exactos column on very small screens */
+@media (max-width: 420px) {
+  .col-exactos { display: none !important; }
+}
+
+/* Pronosticos / Partidos: prevent team names from overflowing */
+.team-name-cell {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bonus: card full-width on small screens */
+@media (max-width: 520px) {
+  .bonus-card {
+    padding: 20px 14px !important;
+  }
+}
+
+/* Login: tighter padding on mobile */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 32px 20px !important;
+  }
+}

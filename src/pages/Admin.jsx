@@ -275,12 +275,12 @@ export default function Admin() {
 
   return (
     <div style={styles.container}>
-      <header style={styles.header}>
+      <header className="page-header-bar" style={styles.header}>
         <Link to="/" style={styles.back}><ArrowLeft size={18} /> Volver</Link>
         <h1 style={styles.title}><Shield size={20} color="#58a6ff" /> Panel Admin</h1>
       </header>
 
-      <main style={styles.main}>
+      <main className="page-main-content" style={styles.main}>
         {/* Resultados reales */}
         <div style={styles.card}>
           <h2 style={styles.cardTitle}><Trophy size={18} color="#f0883e" /> Resultados reales del torneo</h2>
@@ -537,8 +537,8 @@ const styles = {
   },
   back: { display: 'flex', alignItems: 'center', gap: 6, color: '#8b949e', textDecoration: 'none', fontSize: 14 },
   title: { display: 'flex', alignItems: 'center', gap: 8, color: '#e6edf3', fontSize: 18, fontWeight: 600 },
-  main: { padding: 24, display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 520, margin: '0 auto' },
-  card: { background: '#161b22', border: '1px solid #30363d', borderRadius: 12, padding: 28 },
+  main: { padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 520, margin: '0 auto' },
+  card: { background: '#161b22', border: '1px solid #30363d', borderRadius: 12, padding: '20px 16px' },
   cardTitle: { display: 'flex', alignItems: 'center', gap: 8, color: '#e6edf3', fontSize: 16, fontWeight: 600, marginBottom: 12 },
   hint: { color: '#8b949e', fontSize: 13, marginBottom: 20 },
   hintWarning: { display: 'flex', alignItems: 'center', gap: 6, color: '#d29922', fontSize: 13, marginBottom: 16 },

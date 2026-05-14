@@ -45,7 +45,7 @@ export default function Partidos() {
 
   return (
     <div style={styles.container}>
-      <header style={styles.header}>
+      <header className="page-header-bar" style={styles.header}>
         <Link to="/" style={styles.back}><ArrowLeft size={18} /> Volver</Link>
         <h1 style={styles.title}><CalendarDays size={20} color="#f0883e" /> Partidos</h1>
       </header>
@@ -120,8 +120,8 @@ const styles = {
   time: { color: '#8b949e', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' },
   fase: { color: '#8b949e', fontSize: 12, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   statusBadge: { fontSize: 12, whiteSpace: 'nowrap' },
-  matchRow: { display: 'flex', alignItems: 'center', gap: 12 },
-  teamName: { color: '#e6edf3', fontSize: 14, fontWeight: 500, flex: 1 },
-  score: { color: '#e6edf3', fontSize: 22, fontWeight: 700, letterSpacing: 2, minWidth: 72, textAlign: 'center' },
-  vs: { color: '#8b949e', fontSize: 13, minWidth: 72, textAlign: 'center' },
+  matchRow: { display: 'flex', alignItems: 'center', gap: 10 },
+  teamName: { color: '#e6edf3', fontSize: 14, fontWeight: 500, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  score: { color: '#e6edf3', fontSize: 20, fontWeight: 700, letterSpacing: 2, minWidth: 64, textAlign: 'center', flexShrink: 0 },
+  vs: { color: '#8b949e', fontSize: 13, minWidth: 64, textAlign: 'center', flexShrink: 0 },
 }

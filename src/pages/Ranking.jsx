@@ -26,7 +26,7 @@ export default function Ranking() {
 
   return (
     <div style={styles.container}>
-      <header style={styles.header}>
+      <header className="page-header-bar" style={styles.header}>
         <Link to="/" style={styles.back}><ArrowLeft size={18} /> Volver</Link>
         <h1 style={styles.title}><BarChart2 size={20} color="#f0883e" /> Tabla de Posiciones</h1>
       </header>
@@ -40,21 +40,21 @@ export default function Ranking() {
             <div style={styles.tableHead}>
               <span style={{ width: 40 }}>#</span>
               <span style={{ flex: 1 }}>Jugador</span>
-              <span style={{ width: 80, textAlign: 'right' }}>Puntos</span>
-              <span style={{ width: 80, textAlign: 'right' }}>Exactos</span>
+              <span style={{ width: 70, textAlign: 'right' }}>Pts</span>
+              <span className="col-exactos" style={{ width: 70, textAlign: 'right' }}>Exactos</span>
             </div>
             {ranking.map((p, i) => (
               <div key={p.uid} style={{ ...styles.row, background: p.uid === user.uid ? '#1f2d1f' : 'transparent' }}>
                 <span style={{ width: 40, display: 'flex', alignItems: 'center' }}>
                   {i < 3 ? <Medal size={16} color={medalColor(i)} /> : <span style={{ color: '#8b949e' }}>{i + 1}</span>}
                 </span>
-                <span style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10 }}>
-                  {p.foto && <img src={p.foto} style={{ width: 28, height: 28, borderRadius: '50%' }} alt="" />}
-                  <span style={{ color: '#e6edf3' }}>{p.nombre}</span>
+                <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, overflow: 'hidden' }}>
+                  {p.foto && <img src={p.foto} style={{ width: 26, height: 26, borderRadius: '50%', flexShrink: 0 }} alt="" />}
+                  <span style={{ color: '#e6edf3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.nombre}</span>
                   {p.uid === user.uid && <span style={styles.tuBadge}>Tú</span>}
                 </span>
-                <span style={{ width: 80, textAlign: 'right', color: '#f0883e', fontWeight: 700 }}>{p.puntos ?? 0}</span>
-                <span style={{ width: 80, textAlign: 'right', color: '#8b949e' }}>{p.exactos ?? 0}</span>
+                <span style={{ width: 70, textAlign: 'right', color: '#f0883e', fontWeight: 700, flexShrink: 0 }}>{p.puntos ?? 0}</span>
+                <span className="col-exactos" style={{ width: 70, textAlign: 'right', color: '#8b949e', flexShrink: 0 }}>{p.exactos ?? 0}</span>
               </div>
             ))}
           </div>

@@ -95,7 +95,7 @@ export default function Pronosticos() {
 
   return (
     <div style={styles.container}>
-      <header style={styles.header}>
+      <header className="page-header-bar" style={styles.header}>
         <Link to="/" style={styles.back}><ArrowLeft size={18} /> Volver</Link>
         <h1 style={styles.title}><CalendarDays size={20} color="#388bfd" /> Mis Pronósticos</h1>
       </header>
@@ -295,8 +295,8 @@ const styles = {
   fase: { color: '#8b949e', fontSize: 12, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   live: { color: '#f85149', fontSize: 11, fontWeight: 700, letterSpacing: '0.5px', whiteSpace: 'nowrap' },
   matchRow: { display: 'flex', alignItems: 'center', gap: 10 },
-  teamName: { color: '#e6edf3', fontSize: 14, fontWeight: 500, flex: 1 },
-  center: { display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 100 },
+  teamName: { color: '#e6edf3', fontSize: 14, fontWeight: 500, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  center: { display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 90, flexShrink: 0 },
   realScore: { color: '#e6edf3', fontSize: 22, fontWeight: 700, letterSpacing: 2 },
   predScore: { color: '#388bfd', fontSize: 20, fontWeight: 700, letterSpacing: 2 },
   vs: { color: '#8b949e', fontSize: 13 },

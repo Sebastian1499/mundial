@@ -64,7 +64,7 @@ export default function Login() {
 
   return (
     <div style={styles.container}>
-      <div style={styles.card}>
+      <div className="login-card" style={styles.card}>
         <h1 style={styles.title}>🏆 Polla Mundialista</h1>
         <p style={styles.subtitle}>Mundial 2026 · USA · México · Canadá</p>
 

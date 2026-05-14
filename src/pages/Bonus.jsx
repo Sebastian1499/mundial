@@ -52,11 +52,11 @@ export default function Bonus() {
 
   return (
     <div style={styles.container}>
-      <header style={styles.header}>
+      <header className="page-header-bar" style={styles.header}>
         <Link to="/" style={styles.back}><ArrowLeft size={18} /> Volver</Link>
         <h1 style={styles.title}><Star size={20} color="#f0883e" /> Bonus</h1>
       </header>
-      <main style={styles.main}>
+      <main className="page-main-content" style={styles.main}>
         <div style={styles.card}>
           {cerrado ? (
             <div style={{ ...styles.alertCerrado, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -127,8 +127,8 @@ const styles = {
   },
   back: { display: 'flex', alignItems: 'center', gap: 6, color: '#8b949e', textDecoration: 'none', fontSize: 14 },
   title: { display: 'flex', alignItems: 'center', gap: 8, color: '#e6edf3', fontSize: 18, fontWeight: 600 },
-  main: { padding: 24 },
-  card: { background: '#161b22', border: '1px solid #30363d', borderRadius: 12, padding: 28, maxWidth: 480, margin: '0 auto' },
+  main: { padding: '20px 16px' },
+  card: { background: '#161b22', border: '1px solid #30363d', borderRadius: 12, padding: '22px 18px', maxWidth: 480, margin: '0 auto' },
   hint: { color: '#8b949e', fontSize: 13, marginBottom: 24, lineHeight: 1.6 },
   label: { display: 'block', color: '#e6edf3', fontSize: 14, fontWeight: 600, marginBottom: 6 },
   input: {
