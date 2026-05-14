@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ────────────────────────────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Validación server-side de admin (no se puede falsificar desde el cliente)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in [
+          'buitragos731@gmail.com',
+          'jhon.fuquene101@gmail.com'
+        ];
+    }
+
+    // ── Partidos ───────────────────────────────────────────────────────────
+    // Todos los usuarios autenticados leen. Solo admins escriben (cargar, editar, etc.)
+    match /partidos/{id} {
+      allow read:  if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // ── Usuarios ───────────────────────────────────────────────────────────
+    // Todos los autenticados leen (necesario para el ranking).
+    // Al registrarse: solo puede crear su propio doc con puntos/exactos = 0.
+    // Al actualizar: no puede modificar puntos ni exactos (solo el admin los toca).
+    match /usuarios/{uid} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated()
+        && request.auth.uid == uid
+        && request.resource.data.puntos == 0
+        && request.resource.data.exactos == 0;
+
+      allow update: if isAdmin()
+        || (isAuthenticated()
+          && request.auth.uid == uid
+          && request.resource.data.puntos   == resource.data.puntos
+          && request.resource.data.exactos  == resource.data.exactos);
+    }
+
+    // ── Pronósticos ────────────────────────────────────────────────────────
+    // Lectura: cualquier autenticado (admin necesita leer todos para calcular puntos).
+    // Escritura usuario: solo el propio, no calculado, marcador entre 0 y 30.
+    // Escritura admin: puede actualizar (marcar calculado, asignar puntos) y borrar (reset).
+    match /pronosticos/{id} {
+      allow read: if isAuthenticated();
+
+      allow create, update: if isAuthenticated()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.calculado == false
+        && request.resource.data.puntos    == null
+        && request.resource.data.homeScore is int
+        && request.resource.data.awayScore is int
+        && request.resource.data.homeScore >= 0
+        && request.resource.data.homeScore <= 30
+        && request.resource.data.awayScore >= 0
+        && request.resource.data.awayScore <= 30;
+
+      // Admin puede actualizar (asignar puntos) y borrar (reset total)
+      allow update, delete: if isAdmin();
+    }
+
+    // ── Bonus ──────────────────────────────────────────────────────────────
+    // Cada usuario solo escribe su propio doc.
+    // Validación: campos no vacíos, campeón ≠ subcampeón.
+    match /bonus/{uid} {
+      allow read: if isAuthenticated();
+
+      allow write: if isAuthenticated()
+        && request.auth.uid == uid
+        && request.resource.data.campeon    is string
+        && request.resource.data.campeon    != ''
+        && request.resource.data.subcampeon is string
+        && request.resource.data.subcampeon != ''
+        && request.resource.data.goleador   is string
+        && request.resource.data.goleador   != ''
+        && request.resource.data.campeon    != request.resource.data.subcampeon;
+    }
+
+    // ── Config (resultados finales del torneo) ─────────────────────────────
+    // Solo admins escriben. Todos los autenticados leen.
+    match /config/{id} {
+      allow read:  if isAuthenticated();
+      allow write: if isAdmin();
+    }
+  }
+}

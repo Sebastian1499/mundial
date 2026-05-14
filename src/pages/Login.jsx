@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { sendPasswordResetEmail } from 'firebase/auth'
+import { auth } from '../firebase/firebase'
 import { useAuth } from '../context/useAuth'
 
 export default function Login() {
@@ -12,6 +14,18 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [resetMsg, setResetMsg] = useState(null)
+
+  const handleReset = async () => {
+    if (!email) { setError('Ingresa tu email primero.'); return }
+    try {
+      await sendPasswordResetEmail(auth, email)
+      setResetMsg('Te enviamos un correo para restablecer tu contraseña.')
+      setError('')
+    } catch {
+      setError('No encontramos una cuenta con ese email.')
+    }
+  }
 
   useEffect(() => {
     if (user) navigate('/', { replace: true })
@@ -99,18 +113,20 @@ export default function Login() {
           />
 
           {error && <p style={styles.error}>{error}</p>}
+          {resetMsg && <p style={styles.resetOk}>{resetMsg}</p>}
 
           <button style={styles.button} type="submit" disabled={loading}>
             {loading ? 'Cargando...' : mode === 'login' ? 'Ingresar' : 'Crear cuenta'}
           </button>
+
+          {mode === 'login' && (
+            <button type="button" style={styles.forgotBtn} onClick={handleReset}>
+              ¿Olvidaste tu contraseña?
+            </button>
+          )}
         </form>
 
-        <p style={styles.toggleText}>
-          {mode === 'login' ? '¿No tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
-          <span style={styles.link} onClick={toggle}>
-            {mode === 'login' ? 'Registrate' : 'Ingresá'}
-          </span>
-        </p>
+
       </div>
     </div>
   )
@@ -145,10 +161,15 @@ const styles = {
     borderRadius: 8, color: '#e6edf3', fontSize: 14, outline: 'none',
   },
   error: { color: '#f85149', fontSize: 13, margin: '4px 0 0' },
+  resetOk: { color: '#3fb950', fontSize: 13, margin: '4px 0 0' },
   button: {
     padding: '12px 24px', background: '#238636', color: '#fff',
     border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 600,
     cursor: 'pointer', marginTop: 4,
+  },
+  forgotBtn: {
+    background: 'none', border: 'none', color: '#8b949e', fontSize: 12,
+    cursor: 'pointer', textAlign: 'center', textDecoration: 'underline', padding: 0,
   },
   toggleText: { color: '#8b949e', fontSize: 13, marginTop: 20 },
   link: { color: '#388bfd', cursor: 'pointer', textDecoration: 'underline' },

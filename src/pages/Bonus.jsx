@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Star, Save } from 'lucide-react'
-import { doc, setDoc } from 'firebase/firestore'
+import { ArrowLeft, Star, Save, Lock, Medal, CircleDot, Edit2, CheckCircle } from 'lucide-react'
+import { doc, setDoc, getDoc } from 'firebase/firestore'
 import { db } from '../firebase/firebase'
 import { useAuth } from '../context/useAuth'
 import { SELECCIONES, GOLEADORES } from '../data/bonusData'
 
+// Cierre: 5 minutos antes del primer partido (11 jun 2026, 2:00 PM COL = 19:00 UTC)
+const CIERRE_BONUS = new Date('2026-06-11T18:55:00Z')
 
 export default function Bonus() {
   const { user } = useAuth()
@@ -14,9 +16,31 @@ export default function Bonus() {
   const [goleador, setGoleador] = useState('')
   const [guardado, setGuardado] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [cargando, setCargando] = useState(true)
+
+  const cerrado = new Date() >= CIERRE_BONUS
+
+  useEffect(() => {
+    const cargar = async () => {
+      try {
+        const snap = await getDoc(doc(db, 'bonus', user.uid))
+        if (snap.exists()) {
+          const d = snap.data()
+          setCampeon(d.campeon || '')
+          setSubcampeon(d.subcampeon || '')
+          setGoleador(d.goleador || '')
+          setGuardado(true)
+        }
+      } finally {
+        setCargando(false)
+      }
+    }
+    cargar()
+  }, [user.uid])
 
   const handleGuardar = async () => {
     if (!campeon || !subcampeon || !goleador) return
+    if (campeon === subcampeon) return
     setLoading(true)
     try {
       await setDoc(doc(db, 'bonus', user.uid), { campeon, subcampeon, goleador, uid: user.uid, nombre: user.displayName })
@@ -34,18 +58,38 @@ export default function Bonus() {
       </header>
       <main style={styles.main}>
         <div style={styles.card}>
-          <p style={styles.hint}>Estas predicciones son fijas desde el inicio del torneo y no se pueden cambiar una vez que empiece el Mundial.</p>
-
-          <Field label="🥇 Campeón (+10 pts)" value={campeon} onChange={setCampeon} options={SELECCIONES} disabled={guardado} />
-          <Field label="🥈 Subcampeón (+5 pts)" value={subcampeon} onChange={setSubcampeon} options={SELECCIONES.filter(s => s !== campeon)} disabled={guardado} />
-          <Field label="⚽ Goleador del torneo (+5 pts)" value={goleador} onChange={setGoleador} options={GOLEADORES} disabled={guardado} />
-
-          {!guardado ? (
-            <button style={styles.btn} onClick={handleGuardar} disabled={loading || !campeon || !subcampeon || !goleador}>
-              <Save size={16} /> {loading ? 'Guardando...' : 'Guardar Bonus'}
-            </button>
+          {cerrado ? (
+            <div style={{ ...styles.alertCerrado, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Lock size={14} /> El bonus está cerrado. Ya no se pueden modificar estas predicciones.
+            </div>
           ) : (
-            <p style={styles.success}>✅ Bonus guardado correctamente</p>
+            <p style={styles.hint}>Estas predicciones se cierran 5 minutos antes del primer partido del Mundial. Una vez cerradas no se pueden cambiar.</p>
+          )}
+
+          {cargando ? (
+            <p style={{ color: '#8b949e', textAlign: 'center' }}>Cargando...</p>
+          ) : (
+            <>
+              <Field label={<><Medal size={13} color="#f0883e" style={{ flexShrink: 0 }} /> Campeón (+10 pts)</>} value={campeon} onChange={setCampeon} options={SELECCIONES} disabled={guardado || cerrado} />
+              <Field label={<><Medal size={13} color="#8b949e" style={{ flexShrink: 0 }} /> Subcampeón (+5 pts)</>} value={subcampeon} onChange={setSubcampeon} options={SELECCIONES.filter(s => s !== campeon)} disabled={guardado || cerrado} />
+              <Field label={<><CircleDot size={13} color="#58a6ff" style={{ flexShrink: 0 }} /> Goleador del torneo (+5 pts)</>} value={goleador} onChange={setGoleador} options={GOLEADORES} disabled={guardado || cerrado} />
+
+              {!cerrado && !guardado && (
+                <button style={styles.btn} onClick={handleGuardar} disabled={loading || !campeon || !subcampeon || !goleador}>
+                  <Save size={16} /> {loading ? 'Guardando...' : 'Guardar Bonus'}
+                </button>
+              )}
+              {guardado && (
+                <p style={{ ...styles.success, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                <CheckCircle size={14} color="#3fb950" /> Bonus guardado{cerrado ? '' : ' — puedes editarlo hasta que empiece el Mundial'}
+              </p>
+              )}
+              {!cerrado && guardado && (
+                <button style={{ ...styles.btn, background: '#444', marginTop: 8 }} onClick={() => setGuardado(false)}>
+                  <Edit2 size={14} /> Editar
+                </button>
+              )}
+            </>
           )}
         </div>
       </main>
@@ -56,7 +100,7 @@ export default function Bonus() {
 function Field({ label, value, onChange, options, isText, disabled }) {
   return (
     <div style={{ marginBottom: 20 }}>
-      <label style={styles.label}>{label}</label>
+      <label style={{ ...styles.label, display: 'flex', alignItems: 'center', gap: 6 }}>{label}</label>
       {isText ? (
         <input
           style={styles.input}
@@ -97,4 +141,5 @@ const styles = {
     border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer', marginTop: 8,
   },
   success: { color: '#3fb950', textAlign: 'center', fontWeight: 600, marginTop: 12 },
+  alertCerrado: { background: '#2d1b1b', border: '1px solid #f85149', borderRadius: 8, padding: '14px 16px', color: '#f85149', fontSize: 14, marginBottom: 20 },
 }

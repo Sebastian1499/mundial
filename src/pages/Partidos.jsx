@@ -1,24 +1,18 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Clock, Radio, PauseCircle, CheckCircle, CalendarX, Ban, XCircle } from 'lucide-react'
 import { collection, getDocs, query, orderBy } from 'firebase/firestore'
 import { db } from '../firebase/firebase'
 
-const STATUS_LABEL = {
-  SCHEDULED: '⏰ Por jugar',
-  TIMED: '⏰ Por jugar',
-  IN_PLAY: '🔴 En curso',
-  PAUSED: '⏸ Medio tiempo',
-  FINISHED: '✅ Terminado',
-  POSTPONED: '📅 Postergado',
-  SUSPENDED: '⛔ Suspendido',
-  CANCELLED: '❌ Cancelado',
-}
-
-const STATUS_COLOR = {
-  FINISHED: '#3fb950',
-  IN_PLAY: '#f85149',
-  PAUSED: '#d29922',
+const STATUS_CONFIG = {
+  SCHEDULED: { text: 'Por jugar',    Icon: Clock,        color: '#8b949e' },
+  TIMED:     { text: 'Por jugar',    Icon: Clock,        color: '#8b949e' },
+  IN_PLAY:   { text: 'En curso',     Icon: Radio,        color: '#f85149' },
+  PAUSED:    { text: 'Medio tiempo', Icon: PauseCircle,  color: '#d29922' },
+  FINISHED:  { text: 'Terminado',    Icon: CheckCircle,  color: '#3fb950' },
+  POSTPONED: { text: 'Postergado',   Icon: CalendarX,    color: '#8b949e' },
+  SUSPENDED: { text: 'Suspendido',   Icon: Ban,          color: '#d29922' },
+  CANCELLED: { text: 'Cancelado',    Icon: XCircle,      color: '#f85149' },
 }
 
 export default function Partidos() {
@@ -68,7 +62,6 @@ export default function Partidos() {
               <h2 style={styles.dayLabel}>{day}</h2>
               {matches.map(m => {
                 const showScore = m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED'
-                const statusColor = STATUS_COLOR[m.status] || '#8b949e'
                 return (
                   <div key={m.id} style={{
                     ...styles.card,
@@ -79,8 +72,8 @@ export default function Partidos() {
                         {new Date(m.utcDate).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
                       </span>
                       <span style={styles.fase}>{m.fase || 'Fase de Grupos'}</span>
-                      <span style={{ ...styles.statusBadge, color: statusColor }}>
-                        {STATUS_LABEL[m.status] || m.status}
+                      <span style={{ ...styles.statusBadge, color: (STATUS_CONFIG[m.status] || {}).color || '#8b949e', display: 'flex', alignItems: 'center', gap: 4 }}>
+                        {(() => { const cfg = STATUS_CONFIG[m.status]; return cfg ? <><cfg.Icon size={11} />{cfg.text}</> : m.status })()}
                       </span>
                     </div>
                     <div style={styles.matchRow}>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Lock, CheckCircle, Edit2 } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Lock, CheckCircle, Edit2, XCircle } from 'lucide-react'
 import { collection, getDocs, doc, setDoc, query, where, orderBy } from 'firebase/firestore'
 import { db } from '../firebase/firebase'
 import { useAuth } from '../context/useAuth'
@@ -50,12 +50,15 @@ export default function Pronosticos() {
   const handleSave = async (matchId) => {
     const { home, away } = inputs[matchId] || {}
     if (home === '' || home === undefined || away === '' || away === undefined) return
+    const homeScore = parseInt(home, 10)
+    const awayScore = parseInt(away, 10)
+    if (isNaN(homeScore) || isNaN(awayScore) || homeScore < 0 || homeScore > 30 || awayScore < 0 || awayScore > 30) return
     setSaving(s => ({ ...s, [matchId]: true }))
     try {
       const pred = {
         uid: user.uid, matchId,
-        homeScore: parseInt(home, 10),
-        awayScore: parseInt(away, 10),
+        homeScore,
+        awayScore,
         puntos: null, calculado: false,
       }
       await setDoc(doc(db, 'pronosticos', `${user.uid}_${matchId}`), pred)
@@ -122,6 +125,8 @@ export default function Pronosticos() {
                 const inPlay = m.status === 'IN_PLAY' || m.status === 'PAUSED'
                 const hasPred = !!pred
                 const isEditing = !!inputs[m.id] && !hasPred
+                const cancelled = m.status === 'CANCELLED'
+                const postponed = m.status === 'POSTPONED' || m.status === 'SUSPENDED'
 
                 // Calcular puntos localmente si ya hay resultado
                 const localPts = (finished && hasPred && m.homeScore !== null && m.homeScore !== undefined)
@@ -141,7 +146,8 @@ export default function Pronosticos() {
                 return (
                   <div key={m.id} style={{
                     ...styles.card,
-                    borderColor: inPlay ? '#d29922' : (hasPred && !finished) ? '#1f3a1f' : '#30363d',
+                    opacity: cancelled ? 0.6 : 1,
+                    borderColor: cancelled ? '#f85149' : postponed ? '#d29922' : inPlay ? '#d29922' : (hasPred && !finished) ? '#1f3a1f' : '#30363d',
                   }}>
                     <div style={styles.meta}>
                       <span style={styles.time}>
@@ -149,6 +155,8 @@ export default function Pronosticos() {
                       </span>
                       <span style={styles.fase}>{m.fase || 'Fase de Grupos'}</span>
                       {inPlay && <span style={styles.live}>● EN CURSO</span>}
+                      {postponed && <span style={{ ...styles.live, color: '#d29922' }}>POSTERGADO</span>}
+                      {cancelled && <span style={{ ...styles.live, color: '#f85149' }}>CANCELADO</span>}
                     </div>
 
                     <div style={styles.matchRow}>
@@ -156,7 +164,7 @@ export default function Pronosticos() {
                       <div style={styles.center}>
                         {finished || inPlay ? (
                           <span style={styles.realScore}>{m.homeScore ?? '?'} - {m.awayScore ?? '?'}</span>
-                        ) : (isEditing || (!hasPred && open)) ? (
+                        ) : (!cancelled && (isEditing || (!hasPred && open))) ? (
                           <div style={styles.inputGroup}>
                             <input type="number" min="0" max="30" style={styles.scoreInput}
                               value={inp.home ?? ''}
@@ -177,7 +185,7 @@ export default function Pronosticos() {
 
                     <div style={styles.footer}>
                       {/* Guardar pronóstico */}
-                      {!finished && !inPlay && (isEditing || (!hasPred && open)) && (
+                      {!finished && !inPlay && !cancelled && (isEditing || (!hasPred && open)) && (
                         <button style={styles.saveBtn}
                           onClick={() => handleSave(m.id)}
                           disabled={
@@ -189,7 +197,7 @@ export default function Pronosticos() {
                         </button>
                       )}
                       {/* Guardado, puede editar */}
-                      {!finished && !inPlay && hasPred && open && (
+                      {!finished && !inPlay && !cancelled && hasPred && open && (
                         <div style={styles.savedRow}>
                           <CheckCircle size={14} color="#3fb950" />
                           <span style={{ color: '#3fb950', fontSize: 13 }}>
@@ -201,7 +209,7 @@ export default function Pronosticos() {
                         </div>
                       )}
                       {/* Guardado, tiempo cerrado */}
-                      {!finished && !inPlay && hasPred && !open && (
+                      {!finished && !inPlay && !cancelled && hasPred && !open && (
                         <div style={styles.savedRow}>
                           <Lock size={13} color="#8b949e" />
                           <span style={{ color: '#8b949e', fontSize: 13 }}>
@@ -210,8 +218,17 @@ export default function Pronosticos() {
                         </div>
                       )}
                       {/* Sin pronóstico y cerrado */}
-                      {!finished && !inPlay && !hasPred && !open && (
+                      {!finished && !inPlay && !cancelled && !hasPred && !open && (
                         <span style={styles.locked}><Lock size={12} /> Tiempo cerrado · sin pronóstico</span>
+                      )}
+                      {/* Partido cancelado */}
+                      {cancelled && (
+                        <div style={styles.cancelledRow}>
+                          <XCircle size={12} color="#f85149" />
+                          <span style={{ color: '#f85149', fontSize: 12 }}>
+                            Partido cancelado{hasPred ? ` · tu pronóstico era ${pred.homeScore}–${pred.awayScore}` : ''}
+                          </span>
+                        </div>
                       )}
                       {/* Resultado con pronóstico */}
                       {(finished || inPlay) && (
@@ -308,4 +325,5 @@ const styles = {
     fontSize: 13, fontWeight: 700, padding: '3px 12px', borderRadius: 20,
     whiteSpace: 'nowrap',
   },
+  cancelledRow: { display: 'flex', alignItems: 'center', gap: 6 },
 }

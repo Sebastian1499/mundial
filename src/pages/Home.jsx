@@ -32,7 +32,7 @@ export default function Home() {
 
       <main style={styles.main}>
         <div style={styles.hero}>
-          <h2 style={styles.heroTitle}>Hola, {user.displayName.split(' ')[0]} 👋</h2>
+          <h2 style={styles.heroTitle}>Hola, {user.displayName.split(' ')[0]}</h2>
           <p style={styles.heroSub}>¿Listo para demostrar que sabes de fútbol?</p>
         </div>
         <div style={styles.grid}>
